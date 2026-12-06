@@ -1,20 +1,12 @@
-FROM node:20-slim AS build
-WORKDIR /app
-COPY package.json package-lock.json ./
-RUN npm ci --no-audit --no-fund
-COPY build.mjs ./
-COPY src ./src
-COPY public ./public
-RUN node build.mjs
-
-FROM node:20-slim AS runtime
+FROM node:20-slim
 WORKDIR /app
 ENV NODE_ENV=production
 ENV HOST=0.0.0.0
+
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
-COPY server ./server
-COPY src ./src
-COPY --from=build /app/public ./public
+RUN npm ci --omit=dev --no-audit --no-fund
+
+COPY server-standalone.mjs ./server-standalone.mjs
+
 EXPOSE 10000
-CMD ["node", "server/index.mjs"]
+CMD ["node", "server-standalone.mjs"]
